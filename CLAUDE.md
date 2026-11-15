@@ -251,6 +251,12 @@ historical entries in `docs/DECISIONS.md` / `docs/learnings.md`, which are recor
 - **Checking it without driving its window:** point it at a stand-in server with
   `-ServerURL http://127.0.0.1:<port>` (loopback only) and read what arrives; read the Dock
   badge with `lsappinfo info -only StatusLabel -app com.launchddash.groundcontrol`.
+- **This Mac runs an installed copy** at `~/Applications/Ground Control.app` (built from `main` at
+  #64). After merging a `macos/` change, run `macos/build.sh --install` and reopen the app — the
+  Mac-side twin of the server's `kickstart -k` step.
+- **Never yet seen on screen by an agent** (screen access was declined on 2026-11-10; behaviour
+  was verified through tests, logs and a stand-in server): the offline screen's layout and the
+  Dock icon under macOS 26. Look at both before changing either.
 
 ## Security invariants
 
