@@ -107,6 +107,28 @@ def test_the_matrix_still_runs_the_lowest_supported_python():
     )
 
 
+def test_the_lowest_python_runs_on_a_pinned_image():
+    """3.9 is end-of-life (3.9.25 is its last release), and setup-python only installs a
+    version that has a build for the runner's Ubuntu. 3.9 has builds for 22.04 and 24.04,
+    none for 26.04, and none are coming. So when `ubuntu-latest` rolled to 26.04 in
+    November 2026 the py3.9 leg went red without a line of this repo changing.
+
+    The floor leg must therefore name a concrete image. A `-latest` label moves under
+    you, and an EOL Python never follows it to the next one."""
+    test_job = workflow()["jobs"]["test"]
+    matrix = test_job["strategy"]["matrix"]
+    floor = min((str(v) for v in matrix["python-version"]), key=lambda v: tuple(map(int, v.split("."))))
+    floor_os = next(
+        (str(e["os"]) for e in matrix.get("include") or [] if str(e.get("python-version")) == floor and "os" in e),
+        None,
+    )
+    assert floor_os, f"the py{floor} leg names no image, so it runs on whatever -latest is today"
+    assert not floor_os.endswith("-latest"), f"the py{floor} leg runs on a moving label: {floor_os}"
+    assert "matrix.os" in str(test_job.get("runs-on")), (
+        f"the matrix pins py{floor} to {floor_os}, but runs-on never reads matrix.os"
+    )
+
+
 def test_node_is_installed_rather_than_assumed():
     """tests/test_page.py EXECUTES the demo-mode scrub block under node and asserts node
     is present instead of skipping (a skip would silently disarm a privacy gate). It

@@ -18,7 +18,7 @@ concurrency:
 jobs:
   test:
     name: py${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -28,6 +28,14 @@ jobs:
         # so 3.10+ syntax that ruff's selected rules don't reject could merge green and
         # break the dev machine. 3.12 is what the deployed agent runs.
         python-version: ['3.9', '3.12']
+        include:
+          # 3.9 is end-of-life: setup-python has 3.9 builds for Ubuntu 22.04 and 24.04
+          # only, and none will be added for 26.04. ubuntu-latest became 26.04 in
+          # November 2026 and the leg failed in setup-python before running anything.
+          # When GitHub retires ubuntu-24.04, this leg has to move (to a python:3.9
+          # container, or by raising the floor along with run.sh and ruff's target).
+          - python-version: '3.9'
+            os: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
