@@ -335,3 +335,18 @@ redacts interpolated values as `<private>` unless they are marked `privacy: .pub
 
 **Takeaway:** log through `os.Logger` with a subsystem, mark what is safe to show as public, and
 confirm a diagnostic actually lands in `log show` before a comment promises it does.
+
+## `ubuntu-latest` moves, and an end-of-life Python does not follow it
+
+`actions/setup-python` installs a version only if the `actions/python-versions` manifest has a
+build of it for the runner's Ubuntu release. A version that has reached end of life gets no
+builds for releases that come out after it.
+
+**Why it came up:** the `py3.9` leg ran on `ubuntu-latest`. GitHub moved that label from 24.04
+to 26.04 in November 2026, and 3.9 (whose last release is 3.9.25) has builds for 22.04 and 24.04
+only. setup-python failed before any test ran, `main` stayed red for two weeks, and the failure
+was first noticed on a README-only push. The leg is now pinned to `ubuntu-24.04` through a matrix
+`include`, and a workflow test asserts the lowest Python leg never uses a `-latest` label.
+
+**Takeaway:** a leg that tests an old toolchain on purpose names a concrete runner image. Check
+the manifest before choosing one, and expect to move the leg when GitHub retires that image.
