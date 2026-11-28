@@ -31,6 +31,36 @@
   is now one `@media (prefers-color-scheme: light)` block redefining ~20 tokens rather than a
   hunt through the stylesheet. Deferred because the demo GIF only shows one theme and it
   doubles the visual QA surface. Seam: the token block at the top of `PAGE`'s `<style>`.
+- **Raise the lowest supported Python past 3.9** — gets the dev venv off an end-of-life
+  interpreter and lifts the fastapi/uvicorn/pytest version caps. It means `run.sh` stops using
+  the Mac's system `python3`. Revisit when GitHub announces it is retiring `ubuntu-24.04`, or
+  sooner if the dev venv moves to Homebrew or `uv`. Seams: `run.sh`'s `python3 -m venv`,
+  `ruff.toml`'s `target-version`, the `ci.yml` matrix and its `include`, `preflight.yml`'s
+  `python-version`, the notes in `requirements*.txt` and `dependabot.yml`, and
+  `test_the_matrix_still_runs_the_lowest_supported_python`.
+
+---
+
+## 2026-11-28 — Keep Python 3.9 as the floor once `ubuntu-latest` dropped it
+
+**Fork:** `ubuntu-latest` became Ubuntu 26.04, and setup-python has no 3.9 build for it (3.9 is
+end-of-life), so CI's `py3.9` leg failed before running anything. CI exists to test the lowest
+Python the project supports, which is the Mac's system `python3` (3.9.6) that `run.sh` builds the
+dev venv from. So either the 3.9 leg had to move to an image that has 3.9, or the floor had to
+rise. This was the user's call ("do A").
+
+- **A) Keep 3.9: pin the leg to `ubuntu-24.04`** (#65), then move it into a `python:3.9`
+  container when GitHub retires that image. Nothing about the dev machine changes. The cost is
+  an end-of-life interpreter and the version caps that come with it.
+- **B) Raise the floor to 3.10 or later.** Off end-of-life Python, and the caps go away. But
+  `run.sh` must get its Python from somewhere other than the system, and ruff's target, the CI
+  matrix, preflight and the requirements notes all move with it.
+
+**Chosen: A.** Raising the floor is really a decision about where the dev venv gets Python, and
+nothing forced it: the pin restored green CI without changing the machine.
+
+- B — *deferred — worth trying* (see Backlog). Revisit hook: GitHub's `ubuntu-24.04` retirement
+  notice is the deadline for choosing between the container and B.
 
 ---
 
