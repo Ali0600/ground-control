@@ -218,9 +218,12 @@ historical entries in `docs/DECISIONS.md` / `docs/learnings.md`, which are recor
   recording. Pinned by a count assertion. Masking is **display-only**: never scrub
   server-side, the API and `netwatch.json` must stay truthful.
 - **Dependency floors must stay Python-3.9-installable** (`run.sh` uses the system `python3`).
-  `fastapi>=0.129` / `uvicorn>=0.40` / `pytest>=9` need ≥3.10 and are ignored in `dependabot.yml`;
-  CI runs 3.12 and cannot catch this — dry-run any floor bump on the 3.9 venv. PRs also run the
-  user's own [preflight](https://github.com/Ali0600/preflight) action with `python-version: 3.9`.
+  `fastapi>=0.129` / `uvicorn>=0.40` / `pytest>=9` need ≥3.10 and are ignored in `dependabot.yml`.
+  CI's `py3.9` leg installs on 3.9 and catches this; still dry-run any floor bump on the 3.9 venv
+  first. PRs also run the user's own [preflight](https://github.com/Ali0600/preflight) action with
+  `python-version: 3.9`.
+- **The `py3.9` leg is pinned to `ubuntu-24.04`, never `ubuntu-latest`.** 3.9 is end-of-life and
+  setup-python has no 3.9 build for Ubuntu 26.04. Pinned by `tests/test_workflows.py`.
 
 ## Mac app (`macos/`)
 
